@@ -1,1 +1,1 @@
-Welcome to the Command-Block-Assembly wiki!
+See the [README](https://github.com/simon816/Command-Block-Assembly) for an overview on what Command Block Assembly is.
