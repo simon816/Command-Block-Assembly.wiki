@@ -217,7 +217,7 @@ usage: ir_main.py [-h] [--world-dir WORLD_DIR] [--as-zip]
                   file
 
 positional arguments:
-  file                  ASM File
+  file                  Command IR File
 
 optional arguments:
   -h, --help            show this help message and exit
@@ -228,7 +228,7 @@ optional arguments:
                         Function namespace
   --rem-existing        Remove existing functions in namespace
   --debug               Enable debug output
-  --dump-ir             Dump CMD IR output
+  --dump-ir             Dump Command IR output
   --gen-cleanup         Generate cleanup function
   --place-location PLACE_LOCATION
                         Location to place command blocks
