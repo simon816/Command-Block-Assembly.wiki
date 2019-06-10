@@ -6,7 +6,7 @@ It follows design choices similar to that of [LLVM IR](https://llvm.org/docs/Lan
 
 The IR is designed to be readable by both machines and humans. It is not intended to be written manually, given its verbosity. Rather, a higher-level tool should be used to generate the IR.
 
-The IR is primarily designed to be used from the Python interface, but it also has a textual representation that can be parsed. The full grammar is specified in [grammar.lark](https://github.com/simon816/Command-Block-Assembly/blob/command-ir/cmd_ir/grammar.lark) (Written in [Lark](https://github.com/lark-parser/lark) grammar).
+The IR is primarily designed to be used from the Python interface, but it also has a textual representation that can be parsed. The full grammar is specified in [grammar.lark](https://github.com/simon816/Command-Block-Assembly/blob/master/cmd_ir/grammar.lark) (Written in [Lark](https://github.com/lark-parser/lark) grammar).
 
 Key syntax:
 * `$foo` denotes a variable called `foo`.
@@ -198,3 +198,47 @@ function on_placed_stone {
 }
 ```
 This will call the `on_placed_stone` function whenever a player places a stone block.
+
+# Running Command IR
+
+You will need to generate the standalone parser (from [Lark](https://github.com/lark-parser/lark)) using the `./cmd_ir/rebuild-grammar.sh` script.  
+The Lark python package needs to be installed, `pip` can be used on the `requirements.txt` file. It is recommended to use `virtualenv`.  
+Example: `virtualenv env --python=python3 && source env/bin/activate && pip install -r requirements.txt`
+
+Then simply call `python ir_main.py` on the file to compile. You will need to specify the `--place-location` (as mentioned on [Command Block Assembly's README](https://github.com/simon816/Command-Block-Assembly)).
+
+The full options available are:
+```
+usage: ir_main.py [-h] [--world-dir WORLD_DIR] [--as-zip]
+                  [--namespace NAMESPACE] [--rem-existing] [--debug]
+                  [--dump-ir] [--gen-cleanup] --place-location PLACE_LOCATION
+                  [--spawn-location SPAWN_LOCATION]
+                  [--pack-description PACK_DESCRIPTION]
+                  file
+
+positional arguments:
+  file                  ASM File
+
+optional arguments:
+  -h, --help            show this help message and exit
+  --world-dir WORLD_DIR
+                        World Directory
+  --as-zip              Write datapack as zip file
+  --namespace NAMESPACE
+                        Function namespace
+  --rem-existing        Remove existing functions in namespace
+  --debug               Enable debug output
+  --dump-ir             Dump CMD IR output
+  --gen-cleanup         Generate cleanup function
+  --place-location PLACE_LOCATION
+                        Location to place command blocks
+  --spawn-location SPAWN_LOCATION
+                        Location to spawn hidden armor stand
+  --pack-description PACK_DESCRIPTION
+                        Datapack description
+```
+
+e.g. to compile the Tetris example:
+```
+python ir_main.py --place-location '200,56,-40' --rem-existing --world-dir '~/.minecraft/saves/Tetris' --namespace tetris --gen-cleanup examples/tetris.ir
+```
