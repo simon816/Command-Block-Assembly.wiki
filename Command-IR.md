@@ -6,6 +6,8 @@ It follows design choices similar to that of [LLVM IR](https://llvm.org/docs/Lan
 
 The IR is designed to be readable by both machines and humans. It is not intended to be written manually, given its verbosity. Rather, a higher-level tool should be used to generate the IR.
 
+Command Block Assembly outputs Command IR for both the ASM and C languages. A new language is being drafted that will also use Command IR. Besides programming languages, a tool has been developed that will take a datapack and convert it to Command IR. This allows arbitrary datapacks to be optimized. The tool is still work-in-progress and not released yet.
+
 The IR is primarily designed to be used from the Python interface, but it also has a textual representation that can be parsed. The full grammar is specified in [grammar.lark](https://github.com/simon816/Command-Block-Assembly/blob/master/cmd_ir/grammar.lark) (Written in [Lark](https://github.com/lark-parser/lark) grammar).
 
 Key syntax:
@@ -201,6 +203,8 @@ This will call the `on_placed_stone` function whenever a player places a stone b
 
 # Running Command IR
 
+Don't want to install Python locally? Try the online demo: https://www.simon816.com/minecraft/assembler/ select "Command IR" in the language drop-down.
+
 You will need to generate the standalone parser (from [Lark](https://github.com/lark-parser/lark)) using the `./cmd_ir/rebuild-grammar.sh` script.  
 The Lark python package needs to be installed, `pip` can be used on the `requirements.txt` file. It is recommended to use `virtualenv`.  
 Example: `virtualenv env --python=python3 && source env/bin/activate && pip install -r requirements.txt`
@@ -242,3 +246,5 @@ e.g. to compile the Tetris example:
 ```
 python ir_main.py --place-location '200,56,-40' --rem-existing --world-dir '~/.minecraft/saves/Tetris' --namespace tetris --gen-cleanup examples/tetris.ir
 ```
+
+Command IR is designed to output commands compatible with Minecraft 1.14. If no NBT stack commands are emitted then it may work on 1.13 too.
