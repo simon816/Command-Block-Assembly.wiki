@@ -6,6 +6,7 @@
   - [`bar_set_value`](#bar_set_value)
   - [`clear`](#clear)
   - [`clone`](#clone)
+  - [`copy`](#copy)
   - [`getter`](#getter)
   - [`give`](#give)
   - [`give_effect`](#give_effect)
@@ -44,6 +45,7 @@
   - [`event`](#event)
   - [`event_handler`](#event_handler)
   - [`extern`](#extern)
+  - [`pure_func`](#pure_func)
   - [`revoke_event_adv`](#revoke_event_adv)
   - [`setupfn`](#setupfn)
 * [Execute Instructions](#execute-instructions)
@@ -75,6 +77,7 @@
   - [`exec_unless_var`](#exec_unless_var)
   - [`execute`](#execute)
 * [NBT Instructions](#nbt-instructions)
+  - [`entity_local_nbt`](#entity_local_nbt)
   - [`nbt_assign`](#nbt_assign)
   - [`nbt_compound`](#nbt_compound)
   - [`nbt_compound_set`](#nbt_compound_set)
@@ -181,6 +184,15 @@ Clones a region of blocks specified by a lower left and upper right
 **src1**: `Position` Upper right position
 
 **dest**: `Position` Destination position
+***
+### copy
+`<ret> = copy <any>`
+
+None
+
+**any**: `NativeType` Any object that supports copying
+
+**ret**: `NativeType`
 ***
 ### getter
 `<ret> = getter <var>`
@@ -547,6 +559,15 @@ Marks the function as externally visible. The function will not
 
 
 ***
+### pure_func
+`pure_func`
+
+Marks the function as a pure function (i.e. no side-effects). No checks
+    are done to ensure it is side-effect free, allowing for functions with
+    irrelevant side-effects (e.g. caching) to be marked as pure.
+
+
+***
 ### revoke_event_adv
 `revoke_event_adv <func>`
 
@@ -871,6 +892,19 @@ Create a new execute chain.
 **ret**: `ExecChain`
 ***
 ## NBT Instructions
+### entity_local_nbt
+`<ret> = entity_local_nbt <type>, <target>, <path>`
+
+Create an NBT variable that references an entity's NBT
+
+**type**: `VarType` Variable type
+
+**target**: `EntityRef` Target entity
+
+**path**: `VirtualString` NBT path
+
+**ret**: `Variable`
+***
 ### nbt_assign
 `nbt_assign <var>, <nbt>`
 
@@ -1004,7 +1038,7 @@ Sets a variable to a given value.
 
 **var**: `Variable` Variable to set the value on
 
-**value**: `(int|Variable)` Value to set
+**value**: `(int|Variable|float)` Value to set
 ***
 ### Variable operation
 `<dest> <op> <src>`
@@ -1033,7 +1067,7 @@ Valid operations are:
 
 **dest**: `Variable` Destination for the operation
 
-**src**: `(int|Variable)` Source for the operation
+**src**: `(int|Variable|float)` Source for the operation
 ***
 ## Text Instructions
 ### text
@@ -1321,3 +1355,4 @@ Creates a team reference.
 **display**: `Opt(TextObject)` Optional display text
 
 **ret**: `TeamRef`
+***
