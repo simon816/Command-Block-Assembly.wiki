@@ -47,13 +47,20 @@ function hello {
     ret
 }
 ```
-The following (shell) command compiles the IR and outputs into a world's datapack directory:
+
+Using the Datapack Definition file `hello.dpd`:
+```ini
+[Datapack]
+namespace=hello
+place location=0 56 0
 ```
-python ir_main.py --place-location '0,56,0' hello.ir --world-dir ~/.minecraft/saves/HelloWorld --namespace hello_ns
+MCC can be invoked to generate a datapack `hello.zip`:
+```
+python main.py hello.ir hello.dpd
 ```
 
 The resulting datapack has a function:
-`datapacks/hello_ns/data/hello_ns/functions/hello.mcfunction`
+`hello.zip/data/hello/functions/hello.mcfunction`
 ```
 tellraw @a [{"text":"Hello, "},{"text":"World!"}]
 ```
@@ -205,46 +212,8 @@ This will call the `on_placed_stone` function whenever a player places a stone b
 
 Don't want to install Python locally? Try the online demo: https://www.simon816.com/minecraft/assembler/ select "Command IR" in the language drop-down.
 
-You will need to generate the standalone parser (from [Lark](https://github.com/lark-parser/lark)) using the `./cmd_ir/rebuild-grammar.sh` script.  
-The Lark python package needs to be installed, `pip` can be used on the `requirements.txt` file. It is recommended to use `virtualenv`.  
-Example: `virtualenv env --python=python3 && source env/bin/activate && pip install -r requirements.txt`
+See the MCC [README](https://github.com/simon816/Command-Block-Assembly/blob/master/README.md#running-mcc) for how to run and configure MCC.
 
-Then simply call `python ir_main.py` on the file to compile. You will need to specify the `--place-location` (as mentioned on [Command Block Assembly's README](https://github.com/simon816/Command-Block-Assembly)).
-
-The full options available are:
-```
-usage: ir_main.py [-h] [--world-dir WORLD_DIR] [--as-zip]
-                  [--namespace NAMESPACE] [--rem-existing] [--debug]
-                  [--dump-ir] [--gen-cleanup] --place-location PLACE_LOCATION
-                  [--spawn-location SPAWN_LOCATION]
-                  [--pack-description PACK_DESCRIPTION]
-                  file
-
-positional arguments:
-  file                  Command IR File
-
-optional arguments:
-  -h, --help            show this help message and exit
-  --world-dir WORLD_DIR
-                        World Directory
-  --as-zip              Write datapack as zip file
-  --namespace NAMESPACE
-                        Function namespace
-  --rem-existing        Remove existing functions in namespace
-  --debug               Enable debug output
-  --dump-ir             Dump Command IR output
-  --gen-cleanup         Generate cleanup function
-  --place-location PLACE_LOCATION
-                        Location to place command blocks
-  --spawn-location SPAWN_LOCATION
-                        Location to spawn hidden armor stand
-  --pack-description PACK_DESCRIPTION
-                        Datapack description
-```
-
-e.g. to compile the Tetris example:
-```
-python ir_main.py --place-location '200,56,-40' --rem-existing --world-dir '~/.minecraft/saves/Tetris' --namespace tetris --gen-cleanup examples/tetris.ir
-```
+Command IR files must have a filename ending `.ir` for MCC to recognise it.
 
 Command IR is designed to output commands compatible with Minecraft 1.14. If no NBT stack commands are emitted then it may work on 1.13 too.
