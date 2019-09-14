@@ -44,8 +44,6 @@
   - [`add_event_condition`](#add_event_condition)
   - [`event`](#event)
   - [`event_handler`](#event_handler)
-  - [`extern`](#extern)
-  - [`pure_func`](#pure_func)
   - [`revoke_event_adv`](#revoke_event_adv)
   - [`setupfn`](#setupfn)
 * [Execute Instructions](#execute-instructions)
@@ -76,6 +74,10 @@
   - [`exec_unless_entity`](#exec_unless_entity)
   - [`exec_unless_var`](#exec_unless_var)
   - [`execute`](#execute)
+* [Function Properties](#function-properties)
+  - [`extern`](#extern)
+  - [`inline`](#inline)
+  - [`pure_func`](#pure_func)
 * [NBT Instructions](#nbt-instructions)
   - [`entity_local_nbt`](#entity_local_nbt)
   - [`nbt_assign`](#nbt_assign)
@@ -188,7 +190,8 @@ Clones a region of blocks specified by a lower left and upper right
 ### copy
 `<ret> = copy <any>`
 
-None
+Creates a deep copy of an object. Only certain object types can be
+    copied.
 
 **any**: `NativeType` Any object that supports copying
 
@@ -394,7 +397,6 @@ Moves entities to the given position with a specific rotation.
 **yrot**: `(int|float|RelPosVal|AncPosVal)` y rotation
 
 **xrot**: `(int|float|RelPosVal|AncPosVal)` x rotation
-***
 ## Control Flow
 ### branch
 `branch <label>`
@@ -519,7 +521,6 @@ Copies the value from the top of the stack into the special command
     block.
 
 
-***
 ## Events
 ### add_event_condition
 `add_event_condition <event>, <path>, <value>`
@@ -551,23 +552,6 @@ Add an event handler to the given event specification.
 
 **event**: `EventRef` Event
 ***
-### extern
-`extern`
-
-Marks the function as externally visible. The function will not
-    be removed during optimization.
-
-
-***
-### pure_func
-`pure_func`
-
-Marks the function as a pure function (i.e. no side-effects). No checks
-    are done to ensure it is side-effect free, allowing for functions with
-    irrelevant side-effects (e.g. caching) to be marked as pure.
-
-
-***
 ### revoke_event_adv
 `revoke_event_adv <func>`
 
@@ -582,7 +566,6 @@ Tags a function as being part of the setup phase. It is called whenever
     the datapack is reloaded.
 
 **func**: `VisibleFunction` The setup function
-***
 ## Execute Instructions
 ### exec_align
 `exec_align <chain>, <axes>`
@@ -890,7 +873,31 @@ Create a new execute chain.
 
 
 **ret**: `ExecChain`
+## Function Properties
+### extern
+`extern`
+
+Marks the function as externally visible. The function will not
+    be removed during optimization.
+
+
 ***
+### inline
+`inline`
+
+Marks the function as inline-able. invoke calls to this function will
+    result in the body of the function being inserted at the call site
+
+
+***
+### pure_func
+`pure_func`
+
+Marks the function as a pure function (i.e. no side-effects). No checks
+    are done to ensure it is side-effect free, allowing for functions with
+    irrelevant side-effects (e.g. caching) to be marked as pure.
+
+
 ## NBT Instructions
 ### entity_local_nbt
 `<ret> = entity_local_nbt <type>, <target>, <path>`
@@ -1029,7 +1036,6 @@ Create a derivative NBT variable from a sub-path of a parent NBT
 **vartype**: `VarType` Type of the variable
 
 **ret**: `Variable`
-***
 ## Variable Arithmetic Instructions
 ### Variable assign
 `<var> = <value>`
@@ -1068,7 +1074,6 @@ Valid operations are:
 **dest**: `Variable` Destination for the operation
 
 **src**: `(int|Variable|float)` Source for the operation
-***
 ## Text Instructions
 ### text
 `<ret> = text`
@@ -1130,7 +1135,6 @@ Sets a style property of a text object.
 **prop**: `str` Style property
 
 **val**: `(str|VirtualString)` Style value
-***
 ## Type Constructor Instructions
 ### add_block_prop
 `add_block_prop <block>, <key>, <value>`
@@ -1355,4 +1359,4 @@ Creates a team reference.
 **display**: `Opt(TextObject)` Optional display text
 
 **ret**: `TeamRef`
-***
+
