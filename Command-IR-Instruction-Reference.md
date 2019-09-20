@@ -13,6 +13,7 @@
   - [`join_team`](#join_team)
   - [`kill`](#kill)
   - [`move_to_entity`](#move_to_entity)
+  - [`pragma`](#pragma)
   - [`replace_block_item`](#replace_block_item)
   - [`replace_entity_item`](#replace_entity_item)
   - [`run_cmd`](#run_cmd)
@@ -29,6 +30,7 @@
   - [`branch`](#branch)
   - [`call`](#call)
   - [`clear_command_block`](#clear_command_block)
+  - [`clear_zero_tick`](#clear_zero_tick)
   - [`cmpbr`](#cmpbr)
   - [`get_stack_head`](#get_stack_head)
   - [`invoke`](#invoke)
@@ -40,6 +42,8 @@
   - [`ret`](#ret)
   - [`set_command_block`](#set_command_block)
   - [`set_command_block_from_stack`](#set_command_block_from_stack)
+  - [`set_zero_tick_from_stack`](#set_zero_tick_from_stack)
+  - [`zero_tick_set`](#zero_tick_set)
 * [Events](#events)
   - [`add_event_condition`](#add_event_condition)
   - [`event`](#event)
@@ -80,6 +84,7 @@
   - [`pure_func`](#pure_func)
 * [NBT Instructions](#nbt-instructions)
   - [`entity_local_nbt`](#entity_local_nbt)
+  - [`func_ref`](#func_ref)
   - [`nbt_assign`](#nbt_assign)
   - [`nbt_compound`](#nbt_compound)
   - [`nbt_compound_set`](#nbt_compound_set)
@@ -90,6 +95,7 @@
   - [`nbt_modify_from`](#nbt_modify_from)
   - [`nbt_modify_val`](#nbt_modify_val)
   - [`nbt_val`](#nbt_val)
+  - [`nbt_var_append`](#nbt_var_append)
   - [`nbtsubpath`](#nbtsubpath)
 * [Variable Arithmetic Instructions](#variable-arithmetic-instructions)
   - [`Variable assign`](#variable-assign)
@@ -258,6 +264,16 @@ Moves entities to another target entity.
 
 **target**: `EntitySelection` Destination entity
 ***
+### pragma
+`pragma <key>, <value>`
+
+Set a pragma value. Pragmas are implementation defined and generally
+    should not be configured by end users.
+
+**key**: `str` Pragma name
+
+**value**: `VirtualString` Pragma value
+***
 ### replace_block_item
 `replace_block_item <pos>, <slot>, <item>, <amount>`
 
@@ -421,6 +437,14 @@ Remove any value from the special command block.
 
 
 ***
+### clear_zero_tick
+`clear_zero_tick`
+
+Remove any function from the special zero-tick command block and clear
+    the zero-tick flag.
+
+
+***
 ### cmpbr
 `cmpbr <left>, <op>, <right>, <if_true>, <if_false>`
 
@@ -521,6 +545,24 @@ Copies the value from the top of the stack into the special command
     block.
 
 
+***
+### set_zero_tick_from_stack
+`set_zero_tick_from_stack`
+
+Sets the special zero-tick command block to execute the function
+    at the top of the global stack. The function will execute in the same
+    tick once control is returned to the command block.
+
+
+***
+### zero_tick_set
+`zero_tick_set <ref>`
+
+Sets the special zero-tick command block to the given function
+    or function reference. The function will execute in the same tick once
+    control is returned to the command block.
+
+**ref**: `(Variable|FunctionLike)` Function reference
 ## Events
 ### add_event_condition
 `add_event_condition <event>, <path>, <value>`
@@ -912,6 +954,16 @@ Create an NBT variable that references an entity's NBT
 
 **ret**: `Variable`
 ***
+### func_ref
+`<ret> = func_ref <func>`
+
+Create an NBT compound value that refers to the given function.
+    Caveat: The function must be defined before this instruction is used.
+
+**func**: `FunctionLike` Function to create a reference to
+
+**ret**: `NBTCompound`
+***
 ### nbt_assign
 `nbt_assign <var>, <nbt>`
 
@@ -1022,6 +1074,16 @@ Creates an NBT value of the given NBT type and value.
 **value**: `(NoneType|float|int|VirtualString)` Value of this NBT component. Must be valid for the NBT type
 
 **ret**: `NBTBase`
+***
+### nbt_var_append
+`nbt_var_append <var>, <nbt>`
+
+Appends NBT data to the given nbt variable. The variable must point
+    to an NBT list, else it will fail at runtime.
+
+**var**: `Variable` Variable to set the value on
+
+**nbt**: `NBTBase` NBT value
 ***
 ### nbtsubpath
 `<ret> = nbtsubpath <root>, <path>, <vartype>`
@@ -1246,11 +1308,13 @@ Creates a new objective reference, optionally with some criteria.
 **ret**: `EntityLocal`
 ***
 ### parameter
-`<ret> = parameter <type>`
+`<ret> = parameter <type>, <passtype>`
 
 Add a required parameter of a given type to a function.
 
 **type**: `VarType` Parameter type
+
+**passtype**: `str` Parameter pass type (byref or byval)
 
 **ret**: `Variable`
 ***
@@ -1359,4 +1423,3 @@ Creates a team reference.
 **display**: `Opt(TextObject)` Optional display text
 
 **ret**: `TeamRef`
-
