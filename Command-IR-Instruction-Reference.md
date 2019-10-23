@@ -32,6 +32,7 @@
   - [`clear_command_block`](#clear_command_block)
   - [`clear_zero_tick`](#clear_zero_tick)
   - [`cmpbr`](#cmpbr)
+  - [`deferred_invoke`](#deferred_invoke)
   - [`get_stack_head`](#get_stack_head)
   - [`invoke`](#invoke)
   - [`pop_stack`](#pop_stack)
@@ -40,10 +41,11 @@
   - [`push_stack_val`](#push_stack_val)
   - [`rangebr`](#rangebr)
   - [`ret`](#ret)
+  - [`run_deferred_callback`](#run_deferred_callback)
   - [`set_command_block`](#set_command_block)
   - [`set_command_block_from_stack`](#set_command_block_from_stack)
+  - [`set_zero_tick`](#set_zero_tick)
   - [`set_zero_tick_from_stack`](#set_zero_tick_from_stack)
-  - [`zero_tick_set`](#zero_tick_set)
 * [Events](#events)
   - [`add_event_condition`](#add_event_condition)
   - [`event`](#event)
@@ -82,6 +84,7 @@
   - [`extern`](#extern)
   - [`inline`](#inline)
   - [`pure_func`](#pure_func)
+  - [`run_callback_on_exit`](#run_callback_on_exit)
 * [NBT Instructions](#nbt-instructions)
   - [`entity_local_nbt`](#entity_local_nbt)
   - [`func_ref`](#func_ref)
@@ -460,6 +463,21 @@ Compare two variables and jump depending on the comparison.
 
 **if_false**: `Opt(FunctionLike)` Label to branch to otherwise
 ***
+### deferred_invoke
+`deferred_invoke <func>, <retblock>, <fnargs>, <retvars>`
+
+Invokes an 'open' function. i.e. a function that does not return
+    to the caller immediately. The function must call the callback function
+    once complete, use run_callback_on_exit for this.
+
+**func**: `VisibleFunction` Function to invoke
+
+**retblock**: `BasicBlock` Block to jump after invoke is finished
+
+**fnargs**: `Opt(tuple)` Parameters to pass to the function
+
+**retvars**: `Opt(tuple)` Tuple of `Variable`s to place return values into
+***
 ### get_stack_head
 `get_stack_head <dest>`
 
@@ -530,6 +548,14 @@ Return from a function.
 
 
 ***
+### run_deferred_callback
+`run_deferred_callback`
+
+(Internal) Copies the callback function from the stackframe
+    into the zero tick block. See deferred_invoke.
+
+
+***
 ### set_command_block
 `set_command_block <func>`
 
@@ -541,10 +567,19 @@ Sets the special command block to run the given function on the next
 ### set_command_block_from_stack
 `set_command_block_from_stack`
 
-Copies the value from the top of the stack into the special command
-    block.
+Copies the value from the top of the global stack into the special
+    command block.
 
 
+***
+### set_zero_tick
+`set_zero_tick <ref>`
+
+Sets the special zero-tick command block to the given function
+    or function reference. The function will execute in the same tick once
+    control is returned to the command block.
+
+**ref**: `(Variable|FunctionLike)` Function reference
 ***
 ### set_zero_tick_from_stack
 `set_zero_tick_from_stack`
@@ -554,15 +589,6 @@ Sets the special zero-tick command block to execute the function
     tick once control is returned to the command block.
 
 
-***
-### zero_tick_set
-`zero_tick_set <ref>`
-
-Sets the special zero-tick command block to the given function
-    or function reference. The function will execute in the same tick once
-    control is returned to the command block.
-
-**ref**: `(Variable|FunctionLike)` Function reference
 ## Events
 ### add_event_condition
 `add_event_condition <event>, <path>, <value>`
@@ -940,6 +966,15 @@ Marks the function as a pure function (i.e. no side-effects). No checks
     irrelevant side-effects (e.g. caching) to be marked as pure.
 
 
+***
+### run_callback_on_exit
+`run_callback_on_exit`
+
+Converts this function into an async function - one that
+    does not return immediately, but instead invokes a callback
+    when it eventually exits. Call this function with deferred_invoke.
+
+
 ## NBT Instructions
 ### entity_local_nbt
 `<ret> = entity_local_nbt <type>, <target>, <path>`
@@ -971,7 +1006,7 @@ Sets NBT data on the given variable (which must have type 'nbt').
 
 **var**: `Variable` Variable to set the value on
 
-**nbt**: `NBTBase` NBT value
+**nbt**: `(NBTBase|Variable)` NBT value
 ***
 ### nbt_compound
 `<ret> = nbt_compound`
@@ -1083,7 +1118,7 @@ Appends NBT data to the given nbt variable. The variable must point
 
 **var**: `Variable` Variable to set the value on
 
-**nbt**: `NBTBase` NBT value
+**nbt**: `(NBTBase|Variable)` NBT value
 ***
 ### nbtsubpath
 `<ret> = nbtsubpath <root>, <path>, <vartype>`
