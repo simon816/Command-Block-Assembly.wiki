@@ -120,6 +120,22 @@ The expression must evaluate to a value of type `Entity` or `RuntimeEntityPos`. 
 
 Internally, this uses the [`/execute`](https://minecraft.gamepedia.com/Commands/execute), either `execute at` or `execute positioned`.
 
+### IR Statement
+
+Grammar:
+```
+"ir" "(" [expression ("," expression)*] ")" IR_BLOCK
+```
+
+Example:
+```cpp
+ir(foo, bar) {
+    insn $arg0, $arg1
+}
+```
+
+Embeds the [[Command IR]] instructions directly into the output. Expressions passed in through parameters are converted to variables `$arg0`..`$argN`. Only types that can be converted to IR types can be passed in.
+
 ### Block statement
 
 Grammar:
@@ -269,9 +285,11 @@ of the variable with a fixed length.
 
 Currently the only array type supported is `int`.
 
-If a declaration is given inside a function, an optional initializer is allowed:
+Global and local variable declarations can have an optional initializer:
 
 ```cpp
+int globalVal = 1;
+
 void main() {
     int x = 10; // Assignment initializer
     mytype t(1, 2, 3); // Constructor initializer
@@ -369,14 +387,14 @@ The `this` parameter is an instance of the type, all variable members have their
 
 Operator overloading enables type instances to be used in expressions involving operators, as long as an overload exists.
 
-### Namespace declaration
+### Singleton declaration
 
 ```cpp
-namespace NS {
+singleton SI {
     int foo;
     void bar() {
     }
 }
 ```
 
-A namespace is similar to a `type` except only one instance exists.
+A singleton is similar to a `type` except only one instance exists.
