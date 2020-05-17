@@ -48,10 +48,12 @@
   - [`set_zero_tick_from_stack`](#set_zero_tick_from_stack)
 * [Events](#events)
   - [`add_event_condition`](#add_event_condition)
-  - [`event`](#event)
+  - [`adv_event`](#adv_event)
   - [`event_handler`](#event_handler)
+  - [`fire_event`](#fire_event)
   - [`revoke_event_adv`](#revoke_event_adv)
   - [`setupfn`](#setupfn)
+  - [`tag_event`](#tag_event)
 * [Execute Instructions](#execute-instructions)
   - [`exec_align`](#exec_align)
   - [`exec_anchor`](#exec_anchor)
@@ -691,24 +693,24 @@ Allowed locations: runtime code
 Add a condition to an event that must be true for the event handler
     to be invoked.
 
-**event**: `EventRef` Event to add the condition to
+**event**: `AdvEventRef` Event to add the condition to
 
 **path**: `VirtualString` JSON path in the advancement
 
 **value**: `VirtualString` Value that must match
 
-Allowed locations: global preamble
+Allowed locations: preamble
 ***
-### event
-`<ret> = event <event_name>`
+### adv_event
+`<ret> = adv_event <event_name>`
 
-Creates a new event object.
+Creates an advancement-based event object.
 
 **event_name**: `VirtualString` The event name
 
-**ret**: `EventRef`
+**ret**: `AdvEventRef`
 
-Allowed locations: global preamble
+Allowed locations: preamble
 ***
 ### event_handler
 `event_handler <handler>, <event>`
@@ -720,6 +722,15 @@ Add an event handler to the given event specification.
 **event**: `EventRef` Event
 
 Allowed locations: global preamble
+***
+### fire_event
+`fire_event <event>`
+
+Fires a tag-based event to all listeners.
+
+**event**: `TagEventRef` Tag event to fire
+
+Allowed locations: runtime code
 ***
 ### revoke_event_adv
 `revoke_event_adv <func>`
@@ -739,6 +750,17 @@ Tags a function as being part of the setup phase. It is called whenever
 **func**: `VisibleFunction` The setup function
 
 Allowed locations: global preamble
+***
+### tag_event
+`<ret> = tag_event <tag_name>`
+
+Creates a tag-based event object.
+
+**tag_name**: `VirtualString` The function tag name
+
+**ret**: `TagEventRef`
+
+Allowed locations: preamble
 ## Execute Instructions
 ### exec_align
 `exec_align <chain>, <axes>`
@@ -1128,8 +1150,8 @@ Allowed locations: preamble
 ### extern
 `extern`
 
-Marks the function as externally visible. The function will not
-    be removed during optimization.
+Marks the function as externally visible. The function will not be
+    renamed on name conflict and will not be removed during optimization.
 
 
 
