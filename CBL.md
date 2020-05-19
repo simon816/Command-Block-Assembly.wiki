@@ -426,16 +426,6 @@ Macros are used to allow special types such as `_IRType` to work. `_IRType` cann
 
 ### Constexpr Functions
 
-```cpp
-constexpr int add(int a, int b) {
-    return a + b;
-}
-
-void main() {
-    int sum = add(1, 2);
-}
-```
-
 Similar to macro types, except the body is executed at compile time to result in a constant value at runtime.
 
 ```cpp
