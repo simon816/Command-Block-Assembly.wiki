@@ -332,8 +332,9 @@ void main() {
 }
 ```
 
-`Vec2<T>` is a generic type. `T` may refer to any type. `Vec2<int>` instantiates `Vec2<T>` with type `int`.
-The code in `Vec2<T>` is quite literally copied, replacing `T` with `int`. The copy is done once only, future references to `Vec<int>` will use the existing copied code. (Implementation detail: `T` is not replaced, rather, it becomes an alias for `int` during the copy operation).
+`Vec2<T>` is a generic type, `T` may refer to any type.
+`Vec2<int>` instantiates `Vec2<T>` with type `int`. The code in `Vec2<T>` is quite literally copied, replacing `T` with `int`.
+The copy is done once only, future references to `Vec2<int>` will use the existing copied code. (Implementation detail: `T` is not replaced, rather, it becomes an alias for `int` during the copy operation).
 
 ### Type Hierarchy
 
