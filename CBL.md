@@ -408,7 +408,7 @@ Note that an inline function is not a _macro_ (see below). The inline function i
 
 Macro functions are snapshots of code that are substituted directly into the code at their call site
 
-```
+```cpp
 macro void add(int a, int b) {
     a + b;
 }
