@@ -8,11 +8,17 @@ CBL is designed so the end user never has to write commands directly, the compil
 
 # API
 
-See the [[CBL API]] page for the API documentation.
+See the [[CBL API]] page for the API documentation. This also covers the built-in types.
+
+# Syntax
+
+The syntax/grammar for CBL is listed on the [[CBL Syntax]] page.
 
 # Concepts and Demos
 
 Perhaps a good way to introduce CBL is with some examples to demonstrate the various features.
+
+Not everything is covered here, see the [[CBL Syntax]] page for a more detailed look at the language's grammar.
 
 ## Basics
 
@@ -326,7 +332,7 @@ void main() {
 }
 ```
 
-`Vec2<T>` is a generic type. `T` may refer to any type. `Vec2<int>` instanciates `Vec2<T>` with type `int`.
+`Vec2<T>` is a generic type. `T` may refer to any type. `Vec2<int>` instantiates `Vec2<T>` with type `int`.
 The code in `Vec2<T>` is quite literally copied, replacing `T` with `int` (once only). (Implementation detail: `T` is not replaced, rather, it becomes an alias for `int` during the copy operation).
 
 ### Type Hierarchy
@@ -339,403 +345,119 @@ type Base {
     void doSomething();
 }
 
-type Derrived : Base {
+type Derived : Base {
     int b;
     void doOtherThing();
 }
 ```
 
-Note that it is not possible to override functions from parent types i.e. `Derrived` cannot override `doSomething()`. This is because dynamic dispatch would be required (using a lookup table at runtime) which has not been implemented.
+Note that it is not possible to override functions from parent types i.e. `Derived` cannot override `doSomething()`. This is because dynamic dispatch would be required (using a lookup table at runtime) which has not been implemented.
 
-# Syntax
+### Singleton types
 
-## Statements
+Singleton types are types where only one instance can exist. They can be compared to "namespaces" in other languages (but are not named as such to avoid confusion with Minecraft's namespace concept).
 
-### If statement
-
-Grammar:
-```
-"if" "(" expression ")" statement ["else" statement]
-```
-
-Example:
 ```cpp
-if (some_condition) {
-    // Condition is true
-} else {
-    // Condition is false
+singleton SingleType {
+
+    int var = 10;
+    
+    void foo() {
+        var = 20;
+    }
+
 }
-```
-
-`some_condition` must reduce to a numerical variable in Command IR. A non-zero value executes the true block, otherwise a zero value will result in execution of the false block.
-
-### While statement
-
-Grammar:
-```
-"while" "(" expression ")" statement
-```
-
-Example:
-```cpp
-while (condition_holds()) {
-    // Loop body
-}
-```
-
-Evaluates the condition expression using the same semantic as the `if` statement.
-
-The while statement body is executed in a loop until the condition returns a zero value. The condition is evaluated every loop iteration before the body is executed.
-
-### Do while statement
-
-Grammar:
-```
-"do" statement "while" "(" expression ")" ";"
-```
-
-The same as the `while` statement except the condition is evaluated at the end of the body (i.e. at least one execution of the body occurs).
-
-### For statement
-
-Grammar:
-```
-"for" "(" expression? ";" expression? ";" expression? ")" statement
-```
-
-Example:
-
-```cpp
-for (i = 0; i < 10; i++) {
-    // Loop body
-}
-```
-
-Similar to the while loop, but allows an optional initialization and post-body expression.
-
-The first expression in the triplet is evaluated once only, before anything else. The second
-expression is the condition, it is evaluated every loop iteration and must return a non-zero
-value for the loop to continue. The last expression is evaluated after the loop body is evaluated.
-
-Any expression in the triplet can be omitted. An omission of the condition will cause an infinite loop
-unless a `break` statement exists in the loop body.
-
-### For in statement
-
-Grammar:
-```
-"for" "(" IDENT "in" expression ")" statement
-```
-
-Example:
-
-```cpp
-for (entity in Game.entities) {
-    // Loop body
-}
-```
-
-Iterates over an iterable expression. Currently the only allowable iterable are instances of `EntityCollection`.
-In this case, each entity in the collection is set to the `entity` identifier in turn. The loop body executes with the ability to reference the current entity.
-
-This example generates an `/execute` command: `execute as @e run {loop body}`
-
-### At statement
-
-Grammar:
-```
-"at" "(" expression ")" statement
-```
-
-Example:
-```cpp
-at (sender.pos + (0.0, 1.0, 0.0)) {
-    // Body
-}
-```
-
-Evaluates the body of the statement "at" the given entity position. The notion of being "at" a position is a feature
-of Minecraft's commands which determines the in-game position in which relative coordinates (among other things) are relative to. The position is implicitly available during execution.
-
-The expression must evaluate to a value of type `Entity` or `RuntimeEntityPos`. `RuntimeEntityPos` is an implicit type that exists when the `.pos` attribute of an entity is referenced.
-
-Internally, this uses the [`/execute`](https://minecraft.gamepedia.com/Commands/execute), either `execute at` or `execute positioned`.
-
-### IR Statement
-
-Grammar:
-```
-"ir" "(" [expression ("," expression)*] ")" IR_BLOCK
-```
-
-Example:
-```cpp
-ir(foo, bar) {
-    insn $arg0, $arg1
-}
-```
-
-Embeds the [[Command IR]] instructions directly into the output. Expressions passed in through parameters are converted to variables `$arg0`..`$argN`. Only types that can be converted to IR types can be passed in.
-
-### Block statement
-
-Grammar:
-```
-"{" statement* "}"
-```
-
-Example:
-```cpp
-{
-    int x = 10;
-    foo();
-}
-```
-
-A block statement is a list of zero or more statements. The statements are evaluated in sequence. Within a
-block statement a new scope is created: Variables defined inside the block are inaccessible from outside the statement.
-Accessible definitions before the block statement remain accessible inside the block.
-
-### Continue and Break statements
-
-Grammar:
-```
-"continue" ";" -> continue_statement
-"break" ";" -> break_statement
-```
-
-These statements are only valid within a surrounding loop.
-
-`continue` will cause a jump in execution to the end of the loop body.
-
-`break` will exit the loop entirely.
-
-### Return statement
-
-Grammar:
-```
-"return" expression? ";"
-```
-
-Exits the current function. If the function's return type is `void` then the expression must be omitted. Otherwise the result of the expression must have the same type as the function's return type.
-
-### Expression statement
-
-Grammar:
-```
-expression? ";"
-```
-
-Evaluates the expression.
-
-## Expressions
-
-CBL expressions are very similar (if not identical) to many C-like languages. Refer to the [C++ expression](https://en.cppreference.com/w/cpp/language/expressions) reference for operators and precedence.
-
-Listed below are expressions specific to CBL.
-
-### Filter expression
-
-Grammar:
-```
-"filter" "(" IDENT "in" expression ")" "{" (expression ";")* "}"
-```
-
-Example:
-
-```cpp
-filter (e in Game.entities) {
-    e.type == Entities.armor_stand;
-    e.has_tag("MyTag");
-};
-```
-
-`filter` will apply a list of conditions that must be true to each item in the input expression. Currently it only handles the `EntityCollection` type.
-
-Each entity in the collection is tested to match all of the filter conditions (conditions are ANDed together), the filter expression returns another `EntityCollection` object with the filters applied.
-
-Important note: Filter expressions are only evaluated when something requests an item from the result, (e.g. with the `for .. in` statement).
-
-Filter expressions can be combined to create a compound filter:
-```cpp
-EntityCollection filter1 = filter(e in Game.entities) {
-    e.type == Entities.armor_stand;
-}
-EntityCollection filter2 = filter(e in filter1) {
-    e.has_tag("MyTag");
-}
-```
-`filter2` is an equivalent filter to the example above.
-
-Filters are designed to compile into a [selector](https://minecraft.gamepedia.com/Commands#Target_selectors),
-the above example compiles into the command: `execute as @e[type=minecraft:armor_stand,tag=MyTag] run`
-
-### Await expression
-
-Grammar:
-
-```
-"await" unary_expression
-```
-
-Example:
-```cpp
-async void my_async() {
-    await another_async();
-}
-```
-
-Part of the async/await pattern. To call an `async` function, await must be prefixed before a function call expression.
-Await is only allowed if the current function is `async`.
-
-Await will cause the current execution to pause until the function being awaited triggers a resume. It may seem as though a "pause" would inhibit the execution of the function being awaited, but it works with the means of a synchronization primitive: the game tick (`Game.tick()`). Although not literally, imagine the code is executed in a virtual machine driven by the game tick: each tick an arbitrary amount of code is executed. If the code triggers the synchronization primitive then the virtual machine pauses. The rest of Minecraft's engine continues until the next tick, once the next tick occurs the VM is woken up to resume where it left off.
-
-### Vector expression
-
-Grammar:
-```
-"(" expression ("," expression)+ ")"
-```
-
-Example:
-```cpp
-(10.5, 20.0, -3.5)
-```
-
-A convenience expression to construct a vector with a fixed length with each component holding the given values.
-
-Currently only `vec3d` is supported, i.e a 3-dimension vector of `decimal`s.
-
-## Declarations
-
-### Variable declaration
-
-Grammar:
-```
-(1) type_name IDENT
-(2) type_name IDENT "[" INT_CONSTANT "]"
-```
-
-Example:
-```cpp
-int x;
-```
-
-Declares a variable of the given type with the given name. (1) declares a single variable, (2) creates an array
-of the variable with a fixed length.
-
-Currently the only array type supported is `int`.
-
-Global and local variable declarations can have an optional initializer:
-
-```cpp
-int globalVal = 1;
 
 void main() {
-    int x = 10; // Assignment initializer
-    mytype t(1, 2, 3); // Constructor initializer
+    SingleType.foo();
 }
 ```
 
-### Function declaration
+The body inside the singleton is like the global scope; variables and functions can be declared. However things declared within the scope are prefixed with the name of the singleton.
+As seen in the example, function `foo()` can reference `var` without needing to qualify the name as `SingleType.var`.
 
-Grammar:
-```
-func_declaration: async_func_decl
-async_func_decl: ASYNC? inline_func_decl
-inline_func_decl: INLINE? func_declaration_
-func_declaration_: type_name (type_name "::")? (IDENT | "operator" OPERATORS) "(" param_list ")"
+## Functions
 
-function_definition: event_handler? func_declaration block_statement
-```
+Besides the regular function (e.g. `void main()`), there are a few more types of functions:
 
-Example:
+### Inline Functions
 
 ```cpp
-inline void my_type::foo(int param) {
+inline int add(int a, int b) {
+    return a + b;
+}
+
+void main() {
+    int sum = add(1, 2);
 }
 ```
 
-A function declaration states that a function with the given signature exists but does not define (give the implementation of) it.
+An inline function has the effect of copying its body into wherever a call to it is made. Arguments and return values are mapped to the call site.
 
-A function definition declares the function and also provides the implementation.
+In this example, the code is transformed into:
 
-Function declarations can also be an operator overload, the same as in C++.
-
-### Constructor declaration
-
-Grammar:
-```
-ctor_declaration: "constructor" "(" param_list ")"
-
-ctor_definition: ctor_declaration block_statement
-```
-
-Example:
 ```cpp
-constructor(int param) {
-    this.foo = param;
+void main() {
+    int sum = 1 + 2;
 }
 ```
 
-Semantically the same as a function definition but with a return type of `void`.
+Note that an inline function is not a _macro_ (see below). The inline function is validated and compiled in its own function body. Only during the optimization phase does the body get substituted.
 
-### Event handlers
+### Macro Functions
 
-Grammar:
+Macro functions are snapshots of code that are substituted directly into the code at their call site
+
 ```
-event_handler: "[" "Event" conditional_expression [":" "{" (event_condition ("," event_condition)*)? "}"] "]"
-event_condition: IDENT ("." IDENT)* ":" conditional_expression
-```
+macro void add(int a, int b) {
+    a + b;
+}
 
-Example:
-```cpp
-[Event Events.placed_block : {event.item.item: "minecraft:stone"} ]
-void on_placed_stone() {
+void main() {
+    int sum = add(1, 2);
 }
 ```
 
-This example adds an event handler onto the `on_placed_stone` function. The function will be executed whenever
-a player places a stone block.
+Unlike inline functions, which are inlined by the optimizer, a macro's body is subtituted in the parse tree, meaning it doesn't have to form a completely valid function by itself.
+Note how `return` is not used in `add`. Doing so would insert a `return` statement in `main`, likely not what was intended.
 
-See [Event Handlers](https://github.com/simon816/Command-Block-Assembly/wiki/Command-IR#event-handlers) in the
-Command IR documentation for how it's implemented.
+Macros are used to allow special types such as `_IRType` to work. `_IRType` cannot be passed as function arguments, therefore macros are used to appear like function calls that hide implementation details.
 
-### Type declaration
+### Constexpr Functions
 
-Example:
 ```cpp
-type MyType {
-    int prop1;
-    decimal prop2;
-    constructor(int p1, decimal p2) {
-        this.prop1 = p1;
-        this.prop2 = p2;
+constexpr int add(int a, int b) {
+    return a + b;
+}
+
+void main() {
+    int sum = add(1, 2);
+}
+```
+
+Similar to macro types, except the body is executed at compile time to result in a constant value at runtime.
+
+```cpp
+constexpr int mulNTimes(int a, int b, int n) {
+    int total = 0;
+    while(n--) {
+        total += a * b;
     }
-    int operator +(int i) {
-        return i + this.prop1;
-    }
+    return total;
+}
+
+void main() {
+    int sum = mulNTimes(2, 3, 5);
 }
 ```
-
-Custom types can be defined using the `type` declaration.
-
-Variable declarations must appear before any function declarations, and cannot appear after the first function is declared. (This is because the exact structure in memory must be known for the `this` parameter).
-
-Every function attached to a custom type has an implicit `this` parameter. The `this` parameter is automatically inserted into the definition and into any invocations of the function.
-
-The `this` parameter is an instance of the type, all variable members have their current values.
-
-Operator overloading enables type instances to be used in expressions involving operators, as long as an overload exists.
-
-### Singleton declaration
+In this nonsensical example, the `mulNTimes` function multiplies `a` and `b` together `n` times, summing the total (i.e. `a * b * n`). The compiler runs this code, generating the value `30` therefore rewriting the function as:
 
 ```cpp
-singleton SI {
-    int foo;
-    void bar() {
-    }
+void main() {
+    int sum = 30;
 }
 ```
 
-A singleton is similar to a `type` except only one instance exists.
+### Async Functions
+
+See [[CBL Syntax#await-expression]]
