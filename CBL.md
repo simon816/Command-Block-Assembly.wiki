@@ -410,8 +410,8 @@ Note that an inline function is not a _macro_ (see below). The inline function i
 Macro functions are snapshots of code that are substituted directly into the code at their call site
 
 ```cpp
-macro void add(int a, int b) {
-    a + b;
+macro int add(int a, int b) {
+    return a + b;
 }
 
 void main() {
@@ -419,8 +419,16 @@ void main() {
 }
 ```
 
-Unlike inline functions, which are inlined by the optimizer, a macro's body is subtituted in the parse tree, meaning it doesn't have to form a completely valid function by itself.
-Note how `return` is not used in `add`. Doing so would insert a `return` statement in `main`, likely not what was intended.
+Unlike inline functions, which are inlined by the optimizer, a macro's body is substituted in the parse tree, meaning the body is compiled in the context where it is called from. Parameters an return variables are converted to variable assignments, i.e. in this example, the code is transformed into:
+
+```cpp
+void main() {
+    int a = 1;
+    int b = 2;
+    int ret_int = a + b;
+    int sum = ret_int;
+}
+```
 
 Macros are used to allow special types such as `_IRType` to work. `_IRType` cannot be passed as function arguments, therefore macros are used to appear like function calls that hide implementation details.
 
