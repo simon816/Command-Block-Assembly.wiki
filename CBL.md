@@ -419,7 +419,7 @@ void main() {
 }
 ```
 
-Unlike inline functions, which are inlined by the optimizer, a macro's body is substituted in the parse tree, meaning the body is compiled in the context where it is called from. Parameters an return variables are converted to variable assignments, i.e. in this example, the code is transformed into:
+Unlike inline functions, which are inlined by the optimizer, a macro's body is substituted in the parse tree, meaning the body is compiled in the context where it is called from. Parameters and return variables are converted to variable assignments, i.e. in this example, the code is transformed into:
 
 ```cpp
 void main() {
