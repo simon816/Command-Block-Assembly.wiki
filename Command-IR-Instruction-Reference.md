@@ -98,11 +98,14 @@
   - [`nbt_compound_set`](#nbt_compound_set)
   - [`nbt_data_getter`](#nbt_data_getter)
   - [`nbt_data_merge`](#nbt_data_merge)
+  - [`nbt_get_length`](#nbt_get_length)
   - [`nbt_list`](#nbt_list)
   - [`nbt_list_append`](#nbt_list_append)
   - [`nbt_modify_from`](#nbt_modify_from)
   - [`nbt_modify_val`](#nbt_modify_val)
+  - [`nbt_modify_var_from`](#nbt_modify_var_from)
   - [`nbt_remove`](#nbt_remove)
+  - [`nbt_serialize`](#nbt_serialize)
   - [`nbt_val`](#nbt_val)
   - [`nbt_var_append`](#nbt_var_append)
   - [`nbtsubpath`](#nbtsubpath)
@@ -121,6 +124,7 @@
   - [`add_item_prop`](#add_item_prop)
   - [`anc_pos`](#anc_pos)
   - [`block`](#block)
+  - [`block_pos`](#block_pos)
   - [`bossbar`](#bossbar)
   - [`command`](#command)
   - [`compileonly`](#compileonly)
@@ -128,6 +132,8 @@
   - [`entity_local_access`](#entity_local_access)
   - [`global`](#global)
   - [`item`](#item)
+  - [`item_name`](#item_name)
+  - [`mut_string`](#mut_string)
   - [`objective`](#objective)
   - [`parameter`](#parameter)
   - [`player_ref`](#player_ref)
@@ -139,6 +145,7 @@
   - [`selector`](#selector)
   - [`set_block_nbt`](#set_block_nbt)
   - [`set_selector`](#set_selector)
+  - [`string_concat`](#string_concat)
   - [`team`](#team)
 # Instructions
 ## Basic Commands and Instructions
@@ -494,7 +501,7 @@ Allowed locations: compiletime, runtime code
 
 **label**: `BasicBlock` Label tagged as a function
 
-Allowed locations: runtime code
+Allowed locations: compiletime, runtime code
 ***
 ### clear_command_block
 `clear_command_block`
@@ -1250,13 +1257,13 @@ Creates a new NBT compound.
 Allowed locations: preamble
 ***
 ### nbt_compound_set
-`nbt_compound_set <var>, <name>, <val>`
+`nbt_compound_set <var>, <key>, <val>`
 
 Sets a key to the given NBT value in a compound tag.
 
 **var**: `NBTCompound` Compound to set on
 
-**name**: `str` Key
+**key**: `VirtualString` Key
 
 **val**: `NBTBase` Value
 
@@ -1272,7 +1279,7 @@ Creates a command variable that when called, sets the 'result' value
 
 **path**: `VirtualString` NBT path to the value
 
-**scale**: `float` Scale the result before returning
+**scale**: `Opt(float)` Scale the result before returning
 
 **ret**: `CmdFunction`
 
@@ -1288,6 +1295,18 @@ Merge the given NBT compound with a block or entity.
 **data**: `NBTCompound` Compound tag holding values to merge into the target
 
 Allowed locations: runtime code
+***
+### nbt_get_length
+`<ret> = nbt_get_length <var>`
+
+Creates a command variable that when called, sets the 'result' value
+    to the length of this NBT variable (list, compound or string).
+
+**var**: `Variable` NBT variable
+
+**ret**: `CmdFunction`
+
+Allowed locations: preamble
 ***
 ### nbt_list
 `<ret> = nbt_list <list_type>`
@@ -1345,6 +1364,21 @@ Modify a block or entity at the given NBT path, performing the
 
 Allowed locations: runtime code
 ***
+### nbt_modify_var_from
+`nbt_modify_var_from <var>, <action>, <source>, <source_path>`
+
+Similar to nbt_modify_from except modifies an NBT variable.
+
+**var**: `Variable` Variable to modify
+
+**action**: `str` Action
+
+**source**: `(BlockRef|EntitySelection)` Source entity or block
+
+**source_path**: `(VirtualString|MutableString)` Path in source
+
+Allowed locations: runtime code
+***
 ### nbt_remove
 `nbt_remove <nbtvar>`
 
@@ -1355,6 +1389,18 @@ Removes NBT data associated with an NBT variable.
 **nbtvar**: `Variable` The NBT variable to delete
 
 Allowed locations: runtime code
+***
+### nbt_serialize
+`nbt_serialize <dest>, <nbt>`
+
+Serializes an NBT tag to a string, sets the given MutableString
+    to the serialized value.
+
+**dest**: `MutableString` Destination string
+
+**nbt**: `NBTBase` NBT data to serialize
+
+Allowed locations: compiletime
 ***
 ### nbt_val
 `<ret> = nbt_val <type>, <value>`
@@ -1515,7 +1561,7 @@ Adds a property to the block reference.
 
 **block**: `BlockType` Block
 
-**key**: `str` Property name
+**key**: `(VirtualString|str)` Property name
 
 **value**: `VirtualString` Property value
 
@@ -1552,6 +1598,21 @@ Creates a block type reference.
 **block_id**: `VirtualString` ID of the block
 
 **ret**: `BlockType`
+
+Allowed locations: preamble
+***
+### block_pos
+`<ret> = block_pos <x>, <y>, <z>`
+
+Create a block position variable.
+
+**x**: `(int|float|RelPosVal|AncPosVal)` X value
+
+**y**: `(int|float|RelPosVal|AncPosVal)` Y value
+
+**z**: `(int|float|RelPosVal|AncPosVal)` Z value
+
+**ret**: `Position`
 
 Allowed locations: preamble
 ***
@@ -1638,6 +1699,28 @@ Creates an item reference.
 **item_id**: `VirtualString` Item ID
 
 **ret**: `ItemType`
+
+Allowed locations: preamble
+***
+### item_name
+`<ret> = item_name <item>`
+
+Constructs a string containing the given item's name.
+
+**item**: `ItemType` Item to get the name of
+
+**ret**: `VirtualString`
+
+Allowed locations: preamble
+***
+### mut_string
+`<ret> = mut_string <val>`
+
+Creates a new mutable string with an optional initial value.
+
+**val**: `Opt(VirtualString)` Initial value
+
+**ret**: `MutableString`
 
 Allowed locations: preamble
 ***
@@ -1780,6 +1863,17 @@ Sets a selector key to the given value.
 
 Allowed locations: compiletime
 ***
+### string_concat
+`string_concat <dest>, <src>`
+
+Appends src onto the mutable string dest. src is copied by value.
+
+**dest**: `MutableString` String to modify
+
+**src**: `(MutableString|VirtualString)` Source string
+
+Allowed locations: compiletime
+***
 ### team
 `<ret> = team <name>, <display>`
 
@@ -1792,4 +1886,3 @@ Creates a team reference.
 **ret**: `TeamRef`
 
 Allowed locations: global preamble
-
